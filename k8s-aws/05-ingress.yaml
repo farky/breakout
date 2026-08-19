@@ -1,0 +1,50 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: breakout-ingress
+  namespace: breakout
+  annotations:
+    # ALB controller annotations
+    kubernetes.io/ingress.class: alb
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}]'
+    # Health check for backend
+    alb.ingress.kubernetes.io/healthcheck-path: /q/health/ready
+    alb.ingress.kubernetes.io/success-codes: "200"
+spec:
+  rules:
+    - http:
+        paths:
+          # API traffic → backend
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: breakout-backend
+                port:
+                  number: 8080
+          # Swagger UI → backend
+          - path: /swagger-ui
+            pathType: Prefix
+            backend:
+              service:
+                name: breakout-backend
+                port:
+                  number: 8080
+          # Health endpoint → backend
+          - path: /q
+            pathType: Prefix
+            backend:
+              service:
+                name: breakout-backend
+                port:
+                  number: 8080
+          # Everything else → frontend (React SPA)
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: breakout-frontend
+                port:
+                  number: 80
