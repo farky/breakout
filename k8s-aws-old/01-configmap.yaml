@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: breakout-config
+  namespace: breakout
+data:
+  # ⚠️  Replace the DB_HOST value with your RDS endpoint from step4 output
+  DB_HOST:       "breakout-db.cfc4sosew1kl.eu-central-1.rds.amazonaws.com"
+  DB_PORT:       "5432"
+  DB_NAME:       breakoutdb
+  DB_USER:       breakout
+  DB_GENERATION: update

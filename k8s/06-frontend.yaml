@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: breakout-frontend
+  namespace: breakout
+  labels:
+    app: breakout-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: breakout-frontend
+  template:
+    metadata:
+      labels:
+        app: breakout-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: breakout-frontend:latest       # built locally; update for AWS
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "50m"
+            limits:
+              memory: "128Mi"
+              cpu: "100m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: breakout-frontend
+  namespace: breakout
+spec:
+  selector:
+    app: breakout-frontend
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30080        # Access at http://localhost:30080 on minikube/kind
+  type: NodePort

@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: breakout-config
+  namespace: breakout
+data:
+  DB_HOST:       postgres
+  DB_PORT:       "5432"
+  DB_NAME:       breakoutdb
+  DB_USER:       breakout
+  DB_GENERATION: update

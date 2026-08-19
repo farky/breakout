@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: breakout-backend
+  namespace: breakout
+  labels:
+    app: breakout-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: breakout-backend
+  template:
+    metadata:
+      labels:
+        app: breakout-backend
+    spec:
+      containers:
+        - name: backend
+          # step5-deploy.ps1 substitutes <ACCOUNT_ID> automatically
+          image: <ACCOUNT_ID>.dkr.ecr.eu-central-1.amazonaws.com/breakout-backend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: breakout-config
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: breakout-secret
+                  key: DB_PASSWORD
+          readinessProbe:
+            httpGet:
+              path: /q/health/ready
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /q/health/live
+              port: 8080
+            initialDelaySeconds: 40
+            periodSeconds: 20
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: breakout-backend
+  namespace: breakout
+spec:
+  selector:
+    app: breakout-backend
+  ports:
+    - port: 8080
+      targetPort: 8080
+  type: ClusterIP

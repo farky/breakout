@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: breakout-frontend
+  namespace: breakout
+  labels:
+    app: breakout-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: breakout-frontend
+  template:
+    metadata:
+      labels:
+        app: breakout-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: <ACCOUNT_ID>.dkr.ecr.eu-central-1.amazonaws.com/breakout-frontend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "50m"
+            limits:
+              memory: "128Mi"
+              cpu: "100m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: breakout-frontend
+  namespace: breakout
+spec:
+  selector:
+    app: breakout-frontend
+  ports:
+    - port: 80
+      targetPort: 80
+  type: ClusterIP   # ALB handles public traffic via Ingress
